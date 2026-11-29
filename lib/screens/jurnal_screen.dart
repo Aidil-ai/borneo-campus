@@ -14,18 +14,45 @@ class JurnalScreen extends StatefulWidget {
 
 class _JurnalScreenState extends State<JurnalScreen> {
   String _kategori = 'Semua';
+  String _kata = '';
 
   @override
   Widget build(BuildContext context) {
     final semuaKategori = <String>['Semua', ...{for (final j in dataJurnal) j.kategori}];
-    final hasil = _kategori == 'Semua'
-        ? dataJurnal
-        : dataJurnal.where((j) => j.kategori == _kategori).toList();
+    // Gabungan filter kategori dan pencarian judul atau penulis.
+    final kunci = _kata.trim().toLowerCase();
+    final hasil = dataJurnal.where((j) {
+      final cocokKategori = _kategori == 'Semua' || j.kategori == _kategori;
+      final cocokKata = kunci.isEmpty ||
+          j.judul.toLowerCase().contains(kunci) ||
+          j.penulis.toLowerCase().contains(kunci);
+      return cocokKategori && cocokKata;
+    }).toList();
 
     return HalamanBorneo(
       judul: 'Jurnal',
       child: Column(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+            child: TextField(
+              onChanged: (v) => setState(() => _kata = v),
+              style: Tema.isi(14),
+              decoration: InputDecoration(
+                hintText: 'Cari judul atau penulis jurnal',
+                hintStyle: Tema.isi(14, warna: Warna.teksAbu),
+                prefixIcon:
+                    const Icon(Icons.search_rounded, color: Warna.teksAbu),
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+              ),
+            ),
+          ),
           SizedBox(
             height: 62,
             child: ListView.separated(
@@ -55,6 +82,14 @@ class _JurnalScreenState extends State<JurnalScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               children: [
+                if (hasil.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: Center(
+                      child: Text('Jurnal tidak ditemukan.',
+                          style: Tema.isi(14, warna: Warna.teksAbu)),
+                    ),
+                  ),
                 for (final j in hasil)
                   KartuBorneo(
                     onTap: () async {

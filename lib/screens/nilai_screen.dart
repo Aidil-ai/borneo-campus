@@ -87,51 +87,9 @@ class NilaiScreen extends StatelessWidget {
           // Grafik batang nilai per mata kuliah
           const SizedBox(height: 6),
           const JudulBagian('Grafik nilai'),
-          KartuBorneo(
-            padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
-            child: SizedBox(
-              height: 170,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  for (final m in dataMataKuliah)
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Text('${m.angka}',
-                              style: Tema.isi(11,
-                                  warna: Warna.teksAbu,
-                                  tebal: FontWeight.w700)),
-                          const SizedBox(height: 4),
-                          TweenAnimationBuilder<double>(
-                            tween: Tween<double>(
-                                begin: 0, end: m.angka / 100 * 110),
-                            duration: const Duration(milliseconds: 800),
-                            curve: Curves.easeOutCubic,
-                            builder: (context, tinggi, _) => Container(
-                              width: 22,
-                              height: tinggi,
-                              decoration: BoxDecoration(
-                                color: m.angka >= 85
-                                    ? Warna.primer
-                                    : Warna.sekunder,
-                                borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(8),
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(m.kode.replaceAll('TI ', ''),
-                              style: Tema.isi(11,
-                                  tebal: FontWeight.w700)),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
+          const KartuBorneo(
+            padding: EdgeInsets.fromLTRB(8, 20, 16, 12),
+            child: _GrafikBatang(),
           ),
 
           // Daftar nilai
@@ -253,6 +211,87 @@ class _GrafikTren extends StatelessWidget {
                 color: Warna.sekunder.withOpacity(0.18),
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Grafik batang nilai angka tiap mata kuliah memakai fl_chart (BarChart).
+class _GrafikBatang extends StatelessWidget {
+  const _GrafikBatang();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 210,
+      child: BarChart(
+        BarChartData(
+          minY: 0,
+          maxY: 100,
+          alignment: BarChartAlignment.spaceAround,
+          borderData: FlBorderData(show: false),
+          gridData: FlGridData(
+            show: true,
+            drawVerticalLine: false,
+            horizontalInterval: 25,
+            getDrawingHorizontalLine: (v) =>
+                FlLine(color: Warna.garis, strokeWidth: 1),
+          ),
+          barTouchData: BarTouchData(
+            touchTooltipData: BarTouchTooltipData(
+              getTooltipItem: (group, groupIndex, rod, rodIndex) {
+                final m = dataMataKuliah[group.x];
+                return BarTooltipItem(
+                  '${m.nama}\n${m.angka} (${m.huruf})',
+                  Tema.isi(12, warna: Colors.white, tebal: FontWeight.w700),
+                );
+              },
+            ),
+          ),
+          titlesData: FlTitlesData(
+            topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                reservedSize: 34,
+                interval: 25,
+                getTitlesWidget: (v, meta) => Text('${v.toInt()}',
+                    style: Tema.isi(10.5, warna: Warna.teksAbu)),
+              ),
+            ),
+            bottomTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: true,
+                getTitlesWidget: (v, meta) => Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    dataMataKuliah[v.toInt()].kode.replaceAll('TI ', ''),
+                    style: Tema.isi(11, tebal: FontWeight.w800),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          barGroups: [
+            for (var i = 0; i < dataMataKuliah.length; i++)
+              BarChartGroupData(
+                x: i,
+                barRods: [
+                  BarChartRodData(
+                    toY: dataMataKuliah[i].angka.toDouble(),
+                    width: 22,
+                    color: dataMataKuliah[i].angka >= 85
+                        ? Warna.primer
+                        : Warna.sekunder,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(8),
+                    ),
+                  ),
+                ],
+              ),
           ],
         ),
       ),

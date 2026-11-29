@@ -13,6 +13,9 @@ class TugasScreen extends StatefulWidget {
 }
 
 class _TugasScreenState extends State<TugasScreen> {
+  // Filter status: Semua, Belum, atau Selesai.
+  String _filter = 'Semua';
+
   Color _warnaSisa(Tugas t) {
     final s = t.sisaHari;
     if (s == null) return Warna.kuningTua;
@@ -34,6 +37,11 @@ class _TugasScreenState extends State<TugasScreen> {
   Widget build(BuildContext context) {
     final selesai = dataTugas.where((t) => t.selesai).length;
     final total = dataTugas.length;
+    final daftar = dataTugas.where((t) {
+      if (_filter == 'Belum') return !t.selesai;
+      if (_filter == 'Selesai') return t.selesai;
+      return true;
+    }).toList();
 
     return HalamanBorneo(
       judul: 'Tugas',
@@ -47,7 +55,36 @@ class _TugasScreenState extends State<TugasScreen> {
                 : '${total - selesai} tugas menunggu dikerjakan',
             ikon: Icons.task_alt_rounded,
           ),
-          for (final t in dataTugas)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Wrap(
+              spacing: 8,
+              children: [
+                for (final f in const ['Semua', 'Belum', 'Selesai'])
+                  ChoiceChip(
+                    label: Text(f,
+                        style: Tema.isi(13,
+                            warna: f == _filter ? Colors.white : Warna.teks,
+                            tebal: FontWeight.w800)),
+                    selected: f == _filter,
+                    showCheckmark: false,
+                    selectedColor: Warna.primer,
+                    backgroundColor: Colors.white,
+                    side: BorderSide.none,
+                    onSelected: (_) => setState(() => _filter = f),
+                  ),
+              ],
+            ),
+          ),
+          if (daftar.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(32),
+              child: Center(
+                child: Text('Tidak ada tugas pada kategori ini.',
+                    style: Tema.isi(14, warna: Warna.teksAbu)),
+              ),
+            ),
+          for (final t in daftar)
             KartuBorneo(
               warna: t.selesai ? Warna.hijauMuda.withOpacity(0.7) : Colors.white,
               child: Column(
@@ -55,6 +92,16 @@ class _TugasScreenState extends State<TugasScreen> {
                 children: [
                   Row(
                     children: [
+                      SizedBox(
+                        width: 28,
+                        height: 28,
+                        child: Checkbox(
+                          value: t.selesai,
+                          activeColor: Warna.primer,
+                          onChanged: (_) => _ubah(t),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Lencana(
                         t.selesai ? 'Selesai' : t.labelSisa,
                         warna: t.selesai ? Warna.sekunder : _warnaSisa(t),
